@@ -62,7 +62,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // ===== รับดาเมจ (IDamageable) =====
     public void TakeDamage(int amount)
     {
-        sprite.color = Color.red;
+        sprite.color = new Color(1f, 0.6f, 0.6f);
         Invoke(nameof(ResetColor), 0.1f);
         health.TakeDamage(amount);
     }
