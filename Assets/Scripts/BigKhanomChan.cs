@@ -1,9 +1,9 @@
 using UnityEngine;
 
-public class BigSlime : Enemy
+public class BigKhanomChan : Enemy
 {
-    // ===== ค่าของสไลม์ยักษ์ =====
-    [SerializeField] private Slime smallSlimePrefab;
+    // ===== ค่าของขนมชั้นก้อนใหญ่ =====
+    [SerializeField] private KhanomChan smallKhanomChanPrefab;
     [SerializeField] private float hopTime = 0.6f;
 
     // ===== กระโดดเป็นจังหวะ: ไป-หยุด-ไป =====
@@ -13,13 +13,13 @@ public class BigSlime : Enemy
         body.linearVelocity = moving ? DirectionToTarget() * speed : Vector2.zero;
     }
 
-    // ===== ตายแล้วแตกเป็นสไลม์เล็ก 2 ตัว =====
+    // ===== ตายแล้วแตกเป็นขนมชั้นชิ้นเล็ก 2 ชิ้น =====
     protected override void Die()
     {
         for (int i = 0; i < 2; i++)
         {
             Vector2 offset = Random.insideUnitCircle * 0.6f;
-            Instantiate(smallSlimePrefab, (Vector2)transform.position + offset, Quaternion.identity);
+            Instantiate(smallKhanomChanPrefab, (Vector2)transform.position + offset, Quaternion.identity);
         }
         base.Die();
     }

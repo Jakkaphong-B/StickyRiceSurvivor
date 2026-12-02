@@ -1,9 +1,9 @@
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
-public class Crate : MonoBehaviour, IDamageable
+public class MoKaeng : MonoBehaviour, IDamageable
 {
-    // ===== ค่าของกล่อง =====
+    // ===== ค่าของขนมหม้อแกง =====
     [SerializeField] private int hitsToBreak = 3;
 
     private SpriteRenderer sprite;

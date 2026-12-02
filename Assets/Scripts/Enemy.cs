@@ -29,7 +29,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
 
     private void Start()
     {
-        Player player = FindFirstObjectByType<Player>();
+        StickyRice player = FindFirstObjectByType<StickyRice>();
         if (player != null)
         {
             target = player.transform;
@@ -82,7 +82,7 @@ public abstract class Enemy : MonoBehaviour, IDamageable
     // ===== ชนผู้เล่น =====
     private void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.gameObject.TryGetComponent(out Player player))
+        if (collision.gameObject.TryGetComponent(out StickyRice player))
         {
             player.TakeDamage(touchDamage);
         }

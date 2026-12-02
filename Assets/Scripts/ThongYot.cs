@@ -1,9 +1,9 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class Bullet : MonoBehaviour
+public class ThongYot : MonoBehaviour
 {
-    // ===== ค่าของกระสุน =====
+    // ===== ค่าของทองหยอด (กระสุน) =====
     [SerializeField] private float speed = 12f;
     [SerializeField] private int damage = 1;
     [SerializeField] private float lifeTime = 2f;
@@ -20,7 +20,7 @@ public class Bullet : MonoBehaviour
     // ===== ชนอะไร =====
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (used || other.GetComponent<Player>() != null) return;
+        if (used || other.GetComponent<StickyRice>() != null) return;
 
         if (other.TryGetComponent(out IDamageable target))
         {

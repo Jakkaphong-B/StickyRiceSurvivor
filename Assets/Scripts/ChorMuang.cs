@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Bat : Enemy
+public class ChorMuang : Enemy
 {
     // ===== ค่าการบินซิกแซก =====
     [SerializeField] private float waveSize = 3f;

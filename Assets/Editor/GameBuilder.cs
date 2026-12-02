@@ -31,14 +31,14 @@ public static class GameBuilder
         };
 
         // ----- prefabs -----
-        Bullet bullet = SavePrefab(MakeBullet(s.bullet), "Bullet").GetComponent<Bullet>();
-        Slime slime = SavePrefab(MakeEnemy<Slime>("Slime", s.slime, 1f, 2, 2.2f, 1, 1f), "Slime").GetComponent<Slime>();
-        Bat bat = SavePrefab(MakeEnemy<Bat>("Bat", s.bat, 1f, 1, 3.2f, 2, 0.6f), "Bat").GetComponent<Bat>();
-        GameObject bigGo = MakeEnemy<BigSlime>("BigSlime", s.bigSlime, 1.8f, 8, 1.8f, 5, 4f);
-        SetRef(bigGo.GetComponent<BigSlime>(), "smallSlimePrefab", slime);
-        BigSlime bigSlime = SavePrefab(bigGo, "BigSlime").GetComponent<BigSlime>();
-        GameObject cratePrefab = SavePrefab(MakeCrate(s.crate), "Crate");
-        GameObject playerPrefab = SavePrefab(MakePlayer(s.player, bullet), "Player");
+        ThongYot thongYot = SavePrefab(MakeThongYot(s.bullet), "ThongYot").GetComponent<ThongYot>();
+        KhanomChan khanomChan = SavePrefab(MakeEnemy<KhanomChan>("KhanomChan", s.slime, 1f, 2, 2.2f, 1, 1f), "KhanomChan").GetComponent<KhanomChan>();
+        ChorMuang chorMuang = SavePrefab(MakeEnemy<ChorMuang>("ChorMuang", s.bat, 1f, 1, 3.2f, 2, 0.6f), "ChorMuang").GetComponent<ChorMuang>();
+        GameObject bigGo = MakeEnemy<BigKhanomChan>("BigKhanomChan", s.bigSlime, 1.8f, 8, 1.8f, 5, 4f);
+        SetRef(bigGo.GetComponent<BigKhanomChan>(), "smallKhanomChanPrefab", khanomChan);
+        BigKhanomChan bigKhanomChan = SavePrefab(bigGo, "BigKhanomChan").GetComponent<BigKhanomChan>();
+        GameObject moKaengPrefab = SavePrefab(MakeMoKaeng(s.crate), "MoKaeng");
+        GameObject playerPrefab = SavePrefab(MakePlayer(s.player, thongYot), "StickyRice");
 
         // ----- scene -----
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -63,17 +63,17 @@ public static class GameBuilder
 
         foreach (var pos in new[] { new Vector2(-5f, 2.6f), new Vector2(5f, -2.6f), new Vector2(-4.5f, -3f), new Vector2(4.5f, 3f) })
         {
-            var c = (GameObject)PrefabUtility.InstantiatePrefab(cratePrefab);
+            var c = (GameObject)PrefabUtility.InstantiatePrefab(moKaengPrefab);
             c.transform.position = pos;
         }
 
         var spawner = new GameObject("EnemySpawner").AddComponent<EnemySpawner>();
         var so = new SerializedObject(spawner);
         var arr = so.FindProperty("enemyPrefabs");
-        slime = AssetDatabase.LoadAssetAtPath<Slime>($"{PrefabDir}/Slime.prefab");
-        bat = AssetDatabase.LoadAssetAtPath<Bat>($"{PrefabDir}/Bat.prefab");
-        bigSlime = AssetDatabase.LoadAssetAtPath<BigSlime>($"{PrefabDir}/BigSlime.prefab");
-        Enemy[] pool = { slime, slime, slime, bat, bat, bigSlime };
+        khanomChan = AssetDatabase.LoadAssetAtPath<KhanomChan>($"{PrefabDir}/KhanomChan.prefab");
+        chorMuang = AssetDatabase.LoadAssetAtPath<ChorMuang>($"{PrefabDir}/ChorMuang.prefab");
+        bigKhanomChan = AssetDatabase.LoadAssetAtPath<BigKhanomChan>($"{PrefabDir}/BigKhanomChan.prefab");
+        Enemy[] pool = { khanomChan, khanomChan, khanomChan, chorMuang, chorMuang, bigKhanomChan };
         arr.arraySize = pool.Length;
         for (int i = 0; i < pool.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = pool[i];
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -168,9 +168,9 @@ public static class GameBuilder
         return go;
     }
 
-    static GameObject MakeBullet(Sprite sprite)
+    static GameObject MakeThongYot(Sprite sprite)
     {
-        var go = new GameObject("Bullet");
+        var go = new GameObject("ThongYot");
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = 4;
@@ -179,32 +179,32 @@ public static class GameBuilder
         var col = go.AddComponent<CircleCollider2D>();
         col.radius = 0.2f;
         col.isTrigger = true;
-        go.AddComponent<Bullet>();
+        go.AddComponent<ThongYot>();
         return go;
     }
 
-    static GameObject MakeCrate(Sprite sprite)
+    static GameObject MakeMoKaeng(Sprite sprite)
     {
-        var go = new GameObject("Crate");
+        var go = new GameObject("MoKaeng");
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = 1;
         go.AddComponent<BoxCollider2D>().size = new Vector2(0.9f, 0.9f);
-        go.AddComponent<Crate>();
+        go.AddComponent<MoKaeng>();
         return go;
     }
 
-    static GameObject MakePlayer(Sprite sprite, Bullet bullet)
+    static GameObject MakePlayer(Sprite sprite, ThongYot thongYot)
     {
-        var go = new GameObject("Player");
+        var go = new GameObject("StickyRice");
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingOrder = 3;
         AddBody(go, 5f);
         go.AddComponent<CircleCollider2D>().radius = 0.4f;
         SetInt(go.AddComponent<Health>(), "maxHp", 5);
-        var p = go.AddComponent<Player>();
-        SetRef(p, "bulletPrefab", bullet);
+        var p = go.AddComponent<StickyRice>();
+        SetRef(p, "thongYotPrefab", thongYot);
         return go;
     }
 

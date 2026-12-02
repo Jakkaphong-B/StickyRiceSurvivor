@@ -1,11 +1,11 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(SpriteRenderer))]
-public class Player : MonoBehaviour, IDamageable
+public class StickyRice : MonoBehaviour, IDamageable
 {
     // ===== ค่าที่ตั้งได้ =====
     [SerializeField] private float speed = 5f;
-    [SerializeField] private Bullet bulletPrefab;
+    [SerializeField] private ThongYot thongYotPrefab;
     [SerializeField] private float fireDelay = 0.2f;
     [SerializeField] private float hurtCooldown = 1f;
     [SerializeField] private Vector2 arenaSize = new Vector2(10f, 5.5f);
@@ -58,14 +58,14 @@ public class Player : MonoBehaviour, IDamageable
         body.MovePosition(next);
     }
 
-    // ===== ยิง =====
+    // ===== ยิงทองหยอด =====
     private void Shoot()
     {
         Vector2 mouse = cam.ScreenToWorldPoint(Input.mousePosition);
         Vector2 direction = (mouse - body.position).normalized;
 
-        Bullet bullet = Instantiate(bulletPrefab, body.position + direction * 0.6f, Quaternion.identity);
-        bullet.Launch(direction);
+        ThongYot thongYot = Instantiate(thongYotPrefab, body.position + direction * 0.6f, Quaternion.identity);
+        thongYot.Launch(direction);
     }
 
     // ===== รับดาเมจ (IDamageable) =====
