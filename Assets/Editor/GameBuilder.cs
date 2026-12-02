@@ -17,6 +17,7 @@ public static class GameBuilder
     const string ScenePath = "Assets/Scenes/Main.unity";
     const float SpritePixelsPerUnit = 256f;
     const float LeafPixelsPerUnit = 64f;
+    const string AudioDir = "Assets/Audio";
 
     [MenuItem("Sticky Rice Survivor/Build Everything")]
     public static void BuildAll()
@@ -30,6 +31,13 @@ public static class GameBuilder
             stickyRice = ImportSprite("sticky_rice"), khanomChan = ImportSprite("khanom_chan"), chorMuang = ImportSprite("chor_muang"),
             bigKhanomChan = ImportSprite("big_khanom_chan"), moKaeng = ImportSprite("mo_kaeng"), thongYot = ImportSprite("thong_yot"),
             white = ImportSprite("white", 32f), leaf = ImportSprite("banana_leaf", LeafPixelsPerUnit, true),
+        };
+
+        audio = new Clips
+        {
+            shoot = ImportAudio("shoot"), hit = ImportAudio("hit"), enemyDie = ImportAudio("enemy_die"),
+            mokaengBreak = ImportAudio("mokaeng_break"), playerHurt = ImportAudio("player_hurt"),
+            gameStart = ImportAudio("game_start"), gameOver = ImportAudio("game_over"), music = ImportAudio("music_loop", true),
         };
 
         // ----- prefabs -----
@@ -52,6 +60,7 @@ public static class GameBuilder
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.10f, 0.20f, 0.12f);
         camGo.transform.position = new Vector3(0, 0, -10);
+        camGo.AddComponent<AudioListener>();
 
         var ground = new GameObject("Ground");
         var gsr = ground.AddComponent<SpriteRenderer>();
@@ -82,6 +91,17 @@ public static class GameBuilder
 
         BuildUI(player.GetComponent<Health>(), s.white);
 
+        var gameAudio = new GameObject("GameAudio").AddComponent<GameAudio>();
+        SetRef(gameAudio, "playerHealth", player.GetComponent<Health>());
+        SetRef(gameAudio, "music", audio.music);
+        SetRef(gameAudio, "startJingle", audio.gameStart);
+        SetRef(gameAudio, "enemyDie", audio.enemyDie);
+        SetRef(gameAudio, "playerHurt", audio.playerHurt);
+        SetRef(gameAudio, "gameOver", audio.gameOver);
+
+        var demo = new GameObject("DemoRecorder").AddComponent<DemoRecorder>();
+        SetRef(demo, "thongYotPrefab", AssetDatabase.LoadAssetAtPath<ThongYot>($"{PrefabDir}/ThongYot.prefab"));
+
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
@@ -99,7 +119,7 @@ public static class GameBuilder
         AssetDatabase.SaveAssets();
 
         // ----- build -----
-        string outDir = Environment.GetEnvironmentVariable("SLIME_BUILD_DIR");
+        string outDir = Environment.GetEnvironmentVariable("GAME_BUILD_DIR");
         if (string.IsNullOrEmpty(outDir)) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../final_project/StickyRiceSurvivor_Game"));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
@@ -113,6 +133,22 @@ public static class GameBuilder
     }
 
     class Sprites { public Sprite stickyRice, khanomChan, chorMuang, bigKhanomChan, moKaeng, thongYot, white, leaf; }
+    class Clips { public AudioClip shoot, hit, enemyDie, mokaengBreak, playerHurt, gameStart, gameOver, music; }
+    static Clips audio;
+
+    static AudioClip ImportAudio(string name, bool music = false)
+    {
+        string path = $"{AudioDir}/{name}.wav";
+        var imp = (AudioImporter)AssetImporter.GetAtPath(path);
+        var settings = imp.defaultSampleSettings;
+        settings.loadType = music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+        settings.compressionFormat = AudioCompressionFormat.Vorbis;
+        settings.quality = music ? 0.6f : 0.8f;
+        imp.defaultSampleSettings = settings;
+        imp.forceToMono = !music;
+        imp.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+    }
 
     static Sprite ImportSprite(string name, float pixelsPerUnit = SpritePixelsPerUnit, bool tiled = false)
     {
@@ -144,6 +180,7 @@ public static class GameBuilder
     static void SetFloat(Object o, string field, float v) { var so = new SerializedObject(o); so.FindProperty(field).floatValue = v; so.ApplyModifiedPropertiesWithoutUndo(); }
     static void SetInt(Object o, string field, int v) { var so = new SerializedObject(o); so.FindProperty(field).intValue = v; so.ApplyModifiedPropertiesWithoutUndo(); }
     static void SetRef(Object o, string field, Object v) { var so = new SerializedObject(o); so.FindProperty(field).objectReferenceValue = v; so.ApplyModifiedPropertiesWithoutUndo(); }
+    static void SetEnum(Object o, string field, int v) { var so = new SerializedObject(o); so.FindProperty(field).enumValueIndex = v; so.ApplyModifiedPropertiesWithoutUndo(); }
 
     static Rigidbody2D AddBody(GameObject go, float mass)
     {
@@ -165,6 +202,7 @@ public static class GameBuilder
         AddBody(go, mass);
         go.AddComponent<CircleCollider2D>().radius = 0.4f;
         SetInt(go.AddComponent<Health>(), "maxHp", hp);
+        SetRef(go.AddComponent<HitSound>(), "clip", audio.hit);
         var e = go.AddComponent<T>();
         SetFloat(e, "speed", speed);
         SetInt(e, "score", score);
@@ -183,6 +221,7 @@ public static class GameBuilder
         col.radius = 0.2f;
         col.isTrigger = true;
         go.AddComponent<ThongYot>();
+        SetRef(go.AddComponent<PlaySound>(), "clip", audio.shoot);
         return go;
     }
 
@@ -194,6 +233,10 @@ public static class GameBuilder
         sr.sortingOrder = 1;
         go.AddComponent<BoxCollider2D>().size = new Vector2(0.9f, 0.9f);
         go.AddComponent<MoKaeng>();
+        var breakSound = go.AddComponent<PlaySound>();
+        SetRef(breakSound, "clip", audio.mokaengBreak);
+        SetEnum(breakSound, "when", (int)PlaySound.When.Destroyed);
+        SetFloat(breakSound, "pitchRange", 0.04f);
         return go;
     }
 
@@ -209,6 +252,30 @@ public static class GameBuilder
         var p = go.AddComponent<StickyRice>();
         SetRef(p, "thongYotPrefab", thongYot);
         return go;
+    }
+
+    // ----- web build -----
+    [MenuItem("Sticky Rice Survivor/Build WebGL")]
+    public static void BuildWebGL()
+    {
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback = true;
+        PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+        PlayerSettings.defaultWebScreenWidth = 960;
+        PlayerSettings.defaultWebScreenHeight = 540;
+        AssetDatabase.SaveAssets();
+
+        string outDir = Environment.GetEnvironmentVariable("WEB_BUILD_DIR");
+        if (string.IsNullOrEmpty(outDir)) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../final_project/StickyRiceSurvivor_WebGL"));
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { ScenePath },
+            locationPathName = outDir,
+            target = BuildTarget.WebGL,
+            options = BuildOptions.None,
+        });
+        Debug.Log($"WEBGL RESULT: {report.summary.result}  errors={report.summary.totalErrors}  size={report.summary.totalSize}  path={outDir}");
+        if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
     }
 
     // ----- screenshots -----
@@ -301,7 +368,7 @@ public static class GameBuilder
 
         var score = MakeText("ScoreText", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-20, -14), new Vector2(360, 40), "SCORE: 0", 30, TextAnchor.MiddleRight);
         var help = MakeText("HelpText", root, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(1000, 30),
-            "WASD: Move     Mouse: Aim + Hold Left Click: Shoot     Esc: Quit", 20, TextAnchor.MiddleCenter);
+            "WASD: Move     Mouse: Aim + Hold Left Click: Shoot", 20, TextAnchor.MiddleCenter);
         help.color = new Color(1, 1, 1, 0.8f);
 
         var panel = MakeImage("GameOverPanel", root, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, white, new Color(0, 0, 0, 0.75f));

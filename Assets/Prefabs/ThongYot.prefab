@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 852483700288697408}
   - component: {fileID: 7702681609656325671}
   - component: {fileID: 2850472357219893124}
+  - component: {fileID: 6834386958473773721}
   m_Layer: 0
   m_Name: ThongYot
   m_TagString: Untagged
@@ -172,3 +173,18 @@ MonoBehaviour:
   speed: 12
   damage: 1
   lifeTime: 2
+--- !u!114 &6834386958473773721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3966114140506511633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5158cd32f6623064d99767c927f1410a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaySound
+  clip: {fileID: 8300000, guid: 75d18036fee3a02448f5296470fd5e1f, type: 3}
+  when: 0
+  pitchRange: 0.06

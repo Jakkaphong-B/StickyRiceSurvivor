@@ -35,8 +35,10 @@
 ## ไฟล์ในโปรเจกต์
 
 - `Assets/Scripts/` โค้ดเกม 11 ไฟล์
-- `Assets/Sprites/` ภาพตัวละครและพื้นใบตอง
-- `Assets/Editor/GameBuilder.cs` สร้างฉาก Prefab UI และไฟล์เกม Windows จากเมนู **Sticky Rice Survivor > Build Everything** และถ่ายภาพหน้าจอจากเมนู **Save Screenshots**
+- `Assets/Scripts/Audio/` เสียง 3 คลาส: `GameAudio` ฟัง Event ชุดเดิม (`OnAnyEnemyKilled`, `OnHealthChanged`, `OnDied`) เพื่อเล่นเสียงและเพลง, `HitSound` และ `PlaySound` จึงเพิ่มเสียงได้โดยไม่ต้องแก้โค้ดเดิม
+- `Assets/Scripts/Tools/DemoRecorder.cs` ใช้อัดภาพสำหรับวิดีโอเดโมเท่านั้น ทำงานเมื่อเปิดเกมด้วย `-demo <โฟลเดอร์>`
+- `Assets/Sprites/` ภาพตัวละครและพื้นใบตอง · `Assets/Audio/` เสียงประกอบและเพลง
+- `Assets/Editor/GameBuilder.cs` สร้างฉาก Prefab UI และไฟล์เกมจากเมนู **Sticky Rice Survivor**: Build Everything (Windows), Build WebGL และ Save Screenshots
 
 ## เปิดโปรเจกต์
 
@@ -44,4 +46,5 @@
 
 ## เครดิต
 
-ภาพตัวละคร พื้น และภาพปกสร้างด้วย Google Gemini
+- ภาพตัวละคร พื้น และภาพปกสร้างด้วย Google Gemini
+- เสียงประกอบและเพลงแนวระนาดสร้างด้วยโค้ด

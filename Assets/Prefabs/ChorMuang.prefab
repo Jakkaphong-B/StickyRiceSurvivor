@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3961940330172134370}
   - component: {fileID: 5604238849262085835}
   - component: {fileID: 2141538498661047965}
+  - component: {fileID: 8112108998459365325}
   - component: {fileID: 8265799346552579989}
   m_Layer: 0
   m_Name: ChorMuang
@@ -171,6 +172,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHp: 1
+--- !u!114 &8112108998459365325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3372012247756480014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c80a0cd4d96d72f4f8cecf76097857cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitSound
+  clip: {fileID: 8300000, guid: f7b0eca9f0cf77f4d890b2456a353ac8, type: 3}
 --- !u!114 &8265799346552579989
 MonoBehaviour:
   m_ObjectHideFlags: 0

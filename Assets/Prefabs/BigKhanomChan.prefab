@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8465464682163535509}
   - component: {fileID: 953611487510113197}
   - component: {fileID: 4713940996027980466}
+  - component: {fileID: 134481319811976361}
   - component: {fileID: 1354252042894314553}
   m_Layer: 0
   m_Name: BigKhanomChan
@@ -171,6 +172,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHp: 8
+--- !u!114 &134481319811976361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8368998856096016177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c80a0cd4d96d72f4f8cecf76097857cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitSound
+  clip: {fileID: 8300000, guid: f7b0eca9f0cf77f4d890b2456a353ac8, type: 3}
 --- !u!114 &1354252042894314553
 MonoBehaviour:
   m_ObjectHideFlags: 0

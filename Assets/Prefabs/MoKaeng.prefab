@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 9054974328998975012}
   - component: {fileID: 7719016165211288624}
   - component: {fileID: 3326493350806947076}
+  - component: {fileID: 2015448299969462599}
   m_Layer: 0
   m_Name: MoKaeng
   m_TagString: Untagged
@@ -152,3 +153,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoKaeng
   hitsToBreak: 3
+--- !u!114 &2015448299969462599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5341999163903162259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5158cd32f6623064d99767c927f1410a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaySound
+  clip: {fileID: 8300000, guid: e465e1ae75779794b8c1d43c42699c9c, type: 3}
+  when: 1
+  pitchRange: 0.04
