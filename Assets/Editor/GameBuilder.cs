@@ -15,6 +15,8 @@ public static class GameBuilder
     const string SpriteDir = "Assets/Sprites";
     const string PrefabDir = "Assets/Prefabs";
     const string ScenePath = "Assets/Scenes/Main.unity";
+    const float SpritePixelsPerUnit = 256f;
+    const float LeafPixelsPerUnit = 64f;
 
     [MenuItem("Sticky Rice Survivor/Build Everything")]
     public static void BuildAll()
@@ -25,20 +27,20 @@ public static class GameBuilder
 
         var s = new Sprites
         {
-            player = ImportSprite("player"), slime = ImportSprite("slime"), bat = ImportSprite("bat"),
-            bigSlime = ImportSprite("bigslime"), crate = ImportSprite("crate"), bullet = ImportSprite("bullet"),
-            white = ImportSprite("white"), grass = ImportSprite("grass", true),
+            stickyRice = ImportSprite("sticky_rice"), khanomChan = ImportSprite("khanom_chan"), chorMuang = ImportSprite("chor_muang"),
+            bigKhanomChan = ImportSprite("big_khanom_chan"), moKaeng = ImportSprite("mo_kaeng"), thongYot = ImportSprite("thong_yot"),
+            white = ImportSprite("white", 32f), leaf = ImportSprite("banana_leaf", LeafPixelsPerUnit, true),
         };
 
         // ----- prefabs -----
-        ThongYot thongYot = SavePrefab(MakeThongYot(s.bullet), "ThongYot").GetComponent<ThongYot>();
-        KhanomChan khanomChan = SavePrefab(MakeEnemy<KhanomChan>("KhanomChan", s.slime, 1f, 2, 2.2f, 1, 1f), "KhanomChan").GetComponent<KhanomChan>();
-        ChorMuang chorMuang = SavePrefab(MakeEnemy<ChorMuang>("ChorMuang", s.bat, 1f, 1, 3.2f, 2, 0.6f), "ChorMuang").GetComponent<ChorMuang>();
-        GameObject bigGo = MakeEnemy<BigKhanomChan>("BigKhanomChan", s.bigSlime, 1.8f, 8, 1.8f, 5, 4f);
+        ThongYot thongYot = SavePrefab(MakeThongYot(s.thongYot), "ThongYot").GetComponent<ThongYot>();
+        KhanomChan khanomChan = SavePrefab(MakeEnemy<KhanomChan>("KhanomChan", s.khanomChan, 1f, 2, 2.2f, 1, 1f), "KhanomChan").GetComponent<KhanomChan>();
+        ChorMuang chorMuang = SavePrefab(MakeEnemy<ChorMuang>("ChorMuang", s.chorMuang, 1f, 1, 3.2f, 2, 0.6f), "ChorMuang").GetComponent<ChorMuang>();
+        GameObject bigGo = MakeEnemy<BigKhanomChan>("BigKhanomChan", s.bigKhanomChan, 1.8f, 8, 1.8f, 5, 4f);
         SetRef(bigGo.GetComponent<BigKhanomChan>(), "smallKhanomChanPrefab", khanomChan);
         BigKhanomChan bigKhanomChan = SavePrefab(bigGo, "BigKhanomChan").GetComponent<BigKhanomChan>();
-        GameObject moKaengPrefab = SavePrefab(MakeMoKaeng(s.crate), "MoKaeng");
-        GameObject playerPrefab = SavePrefab(MakePlayer(s.player, thongYot), "StickyRice");
+        GameObject moKaengPrefab = SavePrefab(MakeMoKaeng(s.moKaeng), "MoKaeng");
+        GameObject playerPrefab = SavePrefab(MakePlayer(s.stickyRice, thongYot), "StickyRice");
 
         // ----- scene -----
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -53,7 +55,7 @@ public static class GameBuilder
 
         var ground = new GameObject("Ground");
         var gsr = ground.AddComponent<SpriteRenderer>();
-        gsr.sprite = s.grass;
+        gsr.sprite = s.leaf;
         gsr.drawMode = SpriteDrawMode.Tiled;
         gsr.size = new Vector2(24f, 14f);
         gsr.sortingOrder = -10;
@@ -92,7 +94,7 @@ public static class GameBuilder
         PlayerSettings.resizableWindow = true;
         PlayerSettings.runInBackground = true;
         PlayerSettings.SplashScreen.show = false;
-        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{SpriteDir}/player.png");
+        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{SpriteDir}/sticky_rice.png");
         PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
         AssetDatabase.SaveAssets();
 
@@ -110,18 +112,19 @@ public static class GameBuilder
         if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
     }
 
-    class Sprites { public Sprite player, slime, bat, bigSlime, crate, bullet, white, grass; }
+    class Sprites { public Sprite stickyRice, khanomChan, chorMuang, bigKhanomChan, moKaeng, thongYot, white, leaf; }
 
-    static Sprite ImportSprite(string name, bool tiled = false)
+    static Sprite ImportSprite(string name, float pixelsPerUnit = SpritePixelsPerUnit, bool tiled = false)
     {
         string path = $"{SpriteDir}/{name}.png";
         var imp = (TextureImporter)AssetImporter.GetAtPath(path);
         imp.textureType = TextureImporterType.Sprite;
         imp.spriteImportMode = SpriteImportMode.Single;
-        imp.spritePixelsPerUnit = 32;
-        imp.filterMode = FilterMode.Point;
+        imp.spritePixelsPerUnit = pixelsPerUnit;
+        imp.filterMode = FilterMode.Bilinear;
+        imp.alphaIsTransparency = true;
         imp.textureCompression = TextureImporterCompression.Uncompressed;
-        imp.mipmapEnabled = false;
+        imp.mipmapEnabled = name != "white";
         imp.wrapMode = tiled ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
         var settings = new TextureImporterSettings();
         imp.ReadTextureSettings(settings);
@@ -206,6 +209,68 @@ public static class GameBuilder
         var p = go.AddComponent<StickyRice>();
         SetRef(p, "thongYotPrefab", thongYot);
         return go;
+    }
+
+    // ----- screenshots -----
+    [MenuItem("Sticky Rice Survivor/Save Screenshots")]
+    public static void SaveScreenshots()
+    {
+        string outDir = Environment.GetEnvironmentVariable("SHOT_DIR");
+        if (string.IsNullOrEmpty(outDir)) outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../final_project/docs_src/img"));
+        Directory.CreateDirectory(outDir);
+        EditorSceneManager.OpenScene(ScenePath);
+
+        Place("KhanomChan", new Vector2(-6f, 1.6f), new Vector2(-3.4f, -2.4f), new Vector2(6.8f, -0.8f), new Vector2(1.5f, -4.2f));
+        Place("ChorMuang", new Vector2(3.2f, 2.6f), new Vector2(-1.8f, 3.8f));
+        Place("BigKhanomChan", new Vector2(6.4f, 3.2f));
+        Place("ThongYot", new Vector2(-1.21f, 0.32f), new Vector2(-2.32f, 0.62f), new Vector2(-3.43f, 0.92f));
+
+        var hp = GameObject.Find("HpFill").GetComponent<Image>();
+        var score = GameObject.Find("ScoreText").GetComponent<Text>();
+        var panel = GameObject.Find("GameOverPanel");
+        var final = panel.transform.Find("FinalScore").GetComponent<Text>();
+
+        hp.fillAmount = 0.6f;
+        score.text = "SCORE: 24";
+        panel.SetActive(false);
+        Shoot(Path.Combine(outDir, "gameplay.png"));
+
+        hp.fillAmount = 0f;
+        score.text = final.text = "SCORE: 57";
+        GameObject.Find("StickyRice").SetActive(false);
+        panel.SetActive(true);
+        Shoot(Path.Combine(outDir, "gameover.png"));
+        Debug.Log($"SCREENSHOTS SAVED: {outDir}");
+    }
+
+    static void Place(string prefab, params Vector2[] positions)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{prefab}.prefab");
+        foreach (var pos in positions)
+            ((GameObject)PrefabUtility.InstantiatePrefab(asset)).transform.position = pos;
+    }
+
+    static void Shoot(string path)
+    {
+        var cam = Camera.main;
+        var rt = new RenderTexture(1280, 720, 24);
+        cam.targetTexture = rt;
+        var canvas = Object.FindFirstObjectByType<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.worldCamera = cam;
+        canvas.planeDistance = 1f;
+        canvas.sortingOrder = 100;
+        Canvas.ForceUpdateCanvases();
+        cam.Render();
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+        tex.Apply();
+        File.WriteAllBytes(path, tex.EncodeToPNG());
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        Object.DestroyImmediate(rt);
+        Object.DestroyImmediate(tex);
     }
 
     // ----- UI -----
